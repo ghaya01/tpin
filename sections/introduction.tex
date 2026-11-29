@@ -1,0 +1,20 @@
+\section{INTRODUCTION}
+
+Early detection of fire is essential for reducing the potential impact of fire-related incidents on people, infrastructure, and the environment. Traditional fire detection systems commonly rely on sensors that monitor variables such as smoke, temperature, humidity, and gas concentrations. With the development of the Internet of Things (IoT), environmental sensors can continuously collect and transmit data, providing an opportunity to use machine learning techniques for automated fire-alarm detection.
+
+Machine learning has increasingly been applied to fire detection using environmental and IoT sensor data. Ayranc{\i} and Erkmen~\cite{ayranci2024} conducted a comparative study of machine learning techniques using the Smoke Detection Dataset and reported high classification performance, with Random Forest achieving an accuracy of 99.98\%. Their results demonstrate the potential of machine learning models for detecting fire-related conditions from environmental sensor measurements.
+
+Several other studies have investigated machine learning approaches for fire detection. Secilmis et al.~\cite{secilmis2023} evaluated different classification models, including Logistic Regression, Support Vector Machine, Decision Tree, and Multilayer Perceptron, and demonstrated the applicability of machine learning for fire detection. More recently, Radhi and Ibrahim~\cite{radhi2026} investigated an IoT--machine learning framework for wildfire detection and evaluated Logistic Regression and XGBoost as part of a hybrid Random Forest--XGBoost approach. These studies highlight the potential of machine learning for intelligent fire detection, while also showing differences in datasets, application contexts, and model configurations.
+
+Within the scope of these selected studies, a direct comparison of Logistic Regression and XGBoost using the Smoke Detection Dataset under the same experimental conditions has not been evaluated. Ayranc{\i} and Erkmen~\cite{ayranci2024} used the same dataset but did not focus on a direct comparison between these two models, whereas Radhi and Ibrahim~\cite{radhi2026} evaluated them in a different wildfire-detection context. Therefore, comparing Logistic Regression and XGBoost on the same IoT-based smoke detection dataset provides a focused evaluation of their classification performance for binary fire-alarm detection.
+
+The research problem addressed in this study is therefore the reliable detection of fire-alarm states from IoT environmental sensor measurements, where missed fire events have serious consequences. Accordingly, the study addresses the following research question: \textit{how do Logistic Regression and XGBoost compare in detecting fire-alarm states from IoT environmental sensor data, particularly in terms of recall and false negatives, when both are trained and evaluated under identical experimental conditions?}
+
+To answer this question, the study pursues four specific objectives:
+\begin{enumerate}[itemsep=0mm, parsep=0pt, topsep=1mm]
+    \item to prepare the Smoke Detection Dataset through a documented preprocessing pipeline;
+    \item to train Logistic Regression and XGBoost on the same stratified 80/20 train-test partition;
+    \item to compare the two models using accuracy, precision, recall, F1-score, and confusion matrices, with particular attention to false negatives;
+    \item to assess how strongly the results depend on the data-splitting protocol.
+\end{enumerate}
+The contribution of this work is a direct and reproducible comparison of a linear baseline and a gradient-boosted tree ensemble on the same IoT smoke detection dataset, together with an analysis of the dataset structure showing how the evaluation protocol affects the reported performance.

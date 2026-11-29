@@ -1,0 +1,37 @@
+%% Abstract and keywords
+
+\renewcommand{\abstractname}{}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+
+    \begin{abstract}\vspace{-10ex}
+
+    \centering
+    \begin{minipage}{\dimexpr\paperwidth-6cm}
+
+%------------------------------------------------------------------------
+% English abstract
+\enresumen{
+Early and reliable fire detection is essential for reducing the potential impact of fire-related incidents on people, infrastructure, and the environment. Internet of Things (IoT) environmental sensors provide continuous measurements that can be used with machine learning techniques for automated fire-alarm detection. This study aims to evaluate the effectiveness of Logistic Regression and XGBoost for binary fire-alarm detection using environmental sensor data from the Smoke Detection Dataset. The dataset was preprocessed by removing non-sensor variables, handling missing numeric values, and dividing the data into training and test sets using an 80/20 stratified split. Logistic Regression was trained using standardized features, while XGBoost was trained using the original features. Both models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices. Logistic Regression achieved an accuracy of 89.51\%, precision of 90.90\%, recall of 94.82\%, and F1-score of 92.81\%. XGBoost achieved 99.99\% for accuracy, 100.00\% for precision, 99.99\% for recall, and 99.99\% for F1-score, with only one false negative compared with 464 for Logistic Regression. A robustness analysis showed that 49.1\% of the dataset consists of duplicated sessions and that the data contain only three independent recordings, each dominated by one class. After removing the duplicates, Logistic Regression reached 99.25\% accuracy, and under leave-one-recording-out evaluation both models failed to generalize. These results indicate that random splits of this dataset strongly overestimate fire-detection performance, and that evaluation on independent recordings is required before such models can be considered reliable.
+}
+
+\keywords{
+Keywords: Internet of Things, Fire Detection, Machine Learning,
+Logistic Regression, XGBoost, Smoke Detection
+}
+
+%------------------------------------------------------------------------
+% Second-language abstract (optional for this course; required by the
+% Anales AFA journal). Uncomment and fill in if needed:
+% \esresumen{...}
+% \pclaves{Palabras clave: ...}
+
+    \end{minipage}
+
+    \vspace{4ex}
+
+    \end{abstract}
+  \end{@twocolumnfalse}
+]

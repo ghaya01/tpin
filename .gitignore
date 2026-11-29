@@ -1,0 +1,20 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.out
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+main.pdf
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# Dataset (download from Kaggle, see README / paper reference)
+data/
