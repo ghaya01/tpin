@@ -1,0 +1,40 @@
+%% Abstract and keywords
+
+\renewcommand{\abstractname}{}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+
+    \begin{abstract}\vspace{-10ex}
+
+    \centering
+    \begin{minipage}{\dimexpr\paperwidth-6cm}
+
+%------------------------------------------------------------------------
+% Spanish abstract - left empty because the paper is in English
+\esresumen{}
+
+\pclaves{}
+
+%------------------------------------------------------------------------
+% English abstract
+\enresumen{
+Early and reliable fire detection is essential for reducing the potential impact of fire-related incidents on people, infrastructure, and the environment. Internet of Things (IoT) environmental sensors provide continuous measurements that can be used with machine learning techniques for automated fire-alarm detection. This study aims to evaluate the effectiveness of Logistic Regression and XGBoost for binary fire-alarm detection using environmental sensor data from the Smoke Detection Dataset. The dataset was preprocessed by removing non-sensor variables, handling missing numeric values, and dividing the data into training and test sets using an 80/20 stratified split. Logistic Regression was trained using standardized features, while XGBoost was trained using the original features. Both models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices. Logistic Regression achieved an accuracy of 89.51\%, precision of 90.90\%, recall of 94.82\%, and F1-score of 92.81\%. XGBoost achieved 99.99\% for accuracy, 100.00\% for precision, 99.99\% for recall, and 99.99\% for F1-score, with only one false negative compared with 464 for Logistic Regression. Under the evaluated experimental conditions, XGBoost substantially outperformed Logistic Regression and demonstrated a stronger ability to detect fire-alarm events while minimizing missed cases.
+}
+
+\keywords{
+Keywords: Internet of Things, Fire Detection, Machine Learning,
+Logistic Regression, XGBoost, Smoke Detection
+}
+
+%------------------------------------------------------------------------
+ 
+
+    \end{minipage}
+
+    \vspace{4ex}
+
+    \end{abstract}
+  \end{@twocolumnfalse}
+]
