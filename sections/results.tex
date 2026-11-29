@@ -1,0 +1,74 @@
+\section{RESULTS}
+
+\subsection{Overall Model Performance}
+
+The performance of Logistic Regression and XGBoost was evaluated on the same test set using accuracy, precision, recall, and F1-score. The results are summarized in Table~\ref{tab:model_performance}.
+
+\begin{table}[ht]
+    \centering
+    \caption{Performance comparison of Logistic Regression and XGBoost.}
+    \label{tab:model_performance}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \hline
+        Model & Accuracy & Precision & Recall & F1-score \\
+        \hline
+        Logistic Regression & 89.51\% & 90.90\% & 94.82\% & 92.81\% \\
+        XGBoost & 99.99\% & 100.00\% & 99.99\% & 99.99\% \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Confusion Matrix Analysis}
+
+The classification outcomes of the two models on the test set are shown in the confusion matrices of Fig.~\ref{fig:cm_logreg} (Logistic Regression) and Fig.~\ref{fig:cm_xgboost} (XGBoost).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{confusion_matrix_logreg.png}
+    \caption{Confusion matrix of Logistic Regression on the test set.}
+    \label{fig:cm_logreg}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{confusion_matrix_xgboost.png}
+    \caption{Confusion matrix of XGBoost on the test set.}
+    \label{fig:cm_xgboost}
+\end{figure}
+
+\subsection{False Negatives and False Positives}
+
+The test set contained 8,951 fire-alarm samples and 3,575 normal samples. Logistic Regression classified 464 fire-alarm samples (5.18\%) as normal conditions, whereas XGBoost misclassified 1 (0.01\%). For the normal class, Logistic Regression produced 850 false alarms (23.78\% of normal samples), while XGBoost produced none. XGBoost obtained higher values than Logistic Regression for all four evaluation metrics.
+
+In terms of gain, the most important features of the XGBoost model were \textit{Pressure} (38.6\%), \textit{Raw H2} (19.2\%), \textit{TVOC} (18.3\%), and \textit{PM1.0} (17.1\%), while the remaining eight features together accounted for less than 7\%.
+
+\subsection{Robustness to the Data-Splitting Protocol}
+
+Under the random split used above, 78.5\% of the test readings had their duplicated copy in the training set. Table~\ref{tab:robustness} reports the accuracy and recall of both models under the alternative evaluation protocols.
+
+\begin{table}[ht]
+    \centering
+    \caption{Accuracy and recall (\%) under different data-splitting protocols. LORO: leave-one-recording-out.}
+    \label{tab:robustness}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \hline
+        & \multicolumn{2}{c}{Logistic Regression} & \multicolumn{2}{c}{XGBoost} \\
+        Protocol & Acc. & Recall & Acc. & Recall \\
+        \hline
+        Random split (main experiment) & 89.51 & 94.82 & 99.99 & 99.99 \\
+        (i) Random, duplicates removed & 99.25 & 99.72 & 99.97 & 100.00 \\
+        (ii) Random, duplicates grouped & 89.65 & 95.62 & 99.98 & 99.99 \\
+        (iii) Chronological per recording & 99.76 & 99.71 & 94.51 & 100.00 \\
+        (iv) LORO, test on A & 12.72 & 0.00 & 13.46 & 0.85 \\
+        (iv) LORO, test on B & 20.10 & 20.70 & 2.86 & 0.00 \\
+        (iv) LORO, test on C$^{*}$ & 0.03 & 100.00 & 0.03 & 100.00 \\
+        \hline
+        \multicolumn{5}{l}{\footnotesize $^{*}$Recording C contains only 2 fire-alarm readings; all 5,742 normal readings were classified as fire alarms.}
+    \end{tabular}%
+    }
+\end{table}
+
+When the duplicated sessions were removed (protocol~i), the accuracy of Logistic Regression increased from 89.51\% to 99.25\%, while XGBoost remained above 99.9\%. Keeping each reading together with its duplicate (protocol~ii) produced results close to those of the main experiment. In the chronological split (protocol~iii), Logistic Regression achieved higher accuracy than XGBoost, which detected all fire-alarm readings but produced 350 false alarms among 1,149 normal readings. Under leave-one-recording-out evaluation (protocol~iv), the performance of both models decreased sharply for every held-out recording.

@@ -7,11 +7,11 @@
 %% Versión actualizada el 13/02/2020 por Mónica B. Agüero
 
 \ProcessOptions\relax
-\LoadClass[twoside,a4paper,10pt,twocolumn,spanish]{article}
+\LoadClass[twoside,a4paper,10pt,twocolumn]{article}
 \usepackage[utf8]{inputenc} 
 \usepackage{csquotes}
 %\usepackage{xpatch}
-\usepackage[spanish]{babel}
+\usepackage[english]{babel}
 %-------------------------------------------------------------
 % TEXTO
 \usepackage[T1]{fontenc}        % Usar la codificación T1
@@ -55,7 +55,8 @@
  % CONFIGURACIÓN DE TÍTULO Y RESUMEN                     
 %\usepackage[titles,subfigure]{tocloft}   
 \newcommand{\fecha}[1]{\date{\vspace{-2ex}\small{#1}}}
-\newcommand{\titulo}[2]{\title{\large{\bf{#1 \\ \vspace{1.5ex} #2 }}}}
+% If the first argument is empty, no line break is emitted (avoids "There's no line here to end")
+\newcommand{\titulo}[2]{\title{\large{\bf{\if\relax\detokenize{#1}\relax\else #1 \\ \vspace{1.5ex}\fi #2 }}}}
 \newcommand{\esresumen}[1]{\small{#1 \par}\vspace{1.2ex}}
 \newcommand{\pclaves}[1]{\small{\emph{#1} \par}\vspace{1.2ex}}
 \newcommand{\enresumen}[1]{\small{#1 \par}\vspace{1.5ex}}
@@ -90,7 +91,7 @@
    \noalign {\ifnum 0=`}\fi \hrule height 1.5pt
     \futurelet \reserved@a \@xhline
 }
-\renewcommand\spanishtablename{TABLA}
+\addto\captionsenglish{\renewcommand\tablename{TABLE}}
 %-------------------------------------------------------------
 % ECUACIONES
 \usepackage[nodisplayskipstretch]{setspace} % espaciado entre ec. y texto

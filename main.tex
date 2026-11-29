@@ -1,0 +1,70 @@
+%% main.tex: IoT-Based Fire Alarm Detection Using Machine Learning
+%% Built on the Anales AFA template (analesafa.cls), adapted for English.
+%% Build:  latexmk -pdf main.tex      (runs pdflatex + biber automatically)
+
+\documentclass{analesafa}
+
+\graphicspath{{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+
+% Keep long URLs in the reference list from being stretched across the column
+\biburlnumskip=0mu \biburlucskip=0mu \biburllcskip=0mu
+\appto{\bibsetup}{\raggedright}
+
+%===============================================================
+% TITLE
+
+\titulo{}
+{IoT-Based Fire Alarm Detection Using Machine Learning:
+A Comparative Study of Logistic Regression and XGBoost}
+
+%--------------------------------------------------------------
+% AUTHOR
+
+\autor{}{Zeghad Aya}
+
+%--------------------------------------------------------------
+% AUTHOR AFFILIATION
+
+\filiacion{}{Department of Computer Science, Faculty of Exact Sciences,
+University of El Oued \par
+Second-Year Master's Student in Artificial Intelligence and Data Science,
+El Oued, Algeria}
+
+%--------------------------------------------------------------
+% DATE
+
+\fecha{}
+\setcounter{Maxaffil}{0}
+
+%---------------------------------------------------------------
+% DOCUMENT
+
+\begin{document}
+
+\input{sections/abstract}
+
+\email{* zeghadaya41@gmail.com}
+
+\thispagestyle{empty}
+
+%===============================================================
+% MAIN ARTICLE
+
+\input{sections/introduction}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+%---------------------------------------------------------------
+% REFERENCES
+
+\section*{REFERENCES}
+\printbibliography[heading=none]
+
+\end{document}

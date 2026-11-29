@@ -1,0 +1,135 @@
+\section{METHODOLOGY}
+
+The overall workflow of the study is summarized in Fig.~\ref{fig:methodology}. Each stage is described in the following subsections.
+
+\begin{figure*}[t]
+    \centering
+    \begin{tikzpicture}[
+        font=\small,
+        node distance=4mm and 5mm,
+        box/.style={draw, rounded corners=2pt, align=center, text width=2.15cm,
+                    minimum height=1.3cm, inner sep=2pt, fill=#1},
+        box/.default=white,
+        arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[box=blue!8]   (data)  {\textbf{Dataset}\\ \footnotesize Smoke Detection\\ 62,630 samples};
+        \node[box=green!8, right=of data]  (prep)  {\textbf{Preprocessing}\\ \footnotesize drop index, UTC, CNT; median imputation};
+        \node[box=green!8, right=of prep]  (split) {\textbf{Stratified split}\\ \footnotesize 80\% train\\ 20\% test};
+        \node[box=orange!10, right=of split, yshift=8mm]  (scale) {\textbf{StandardScaler}\\ \footnotesize fitted on train only};
+        \node[box=orange!10, right=of scale] (lr)  {\textbf{Logistic}\\ \textbf{Regression}};
+        \node[box=orange!10, below=of lr, yshift=-0mm] (xgb) {\textbf{XGBoost}\\ \footnotesize unscaled features};
+        \node[box=violet!8, right=of lr, yshift=-8mm] (eval) {\textbf{Evaluation}\\ \footnotesize Accuracy, Precision, Recall, F1, CM};
+
+        \draw[arr] (data) -- (prep);
+        \draw[arr] (prep) -- (split);
+        \draw[arr] (split.east) -- ++(2.5mm,0) |- (scale.west);
+        \draw[arr] (split.east) -- ++(2.5mm,0) |- (xgb.west);
+        \draw[arr] (scale) -- (lr);
+        \draw[arr] (lr.east) -| (eval.north);
+        \draw[arr] (xgb.east) -| (eval.south);
+    \end{tikzpicture}
+    \caption{Overall experimental workflow for IoT-based fire-alarm detection.}
+    \label{fig:methodology}
+\end{figure*}
+
+\subsection{Dataset}
+
+The study uses the Smoke Detection Dataset~\cite{smokedataset}, obtained from Kaggle as the file \texttt{smoke\_detection\_iot.csv}. The data originate from an IoT smoke-detection project~\cite{blattmann} and contain 62,630 readings sampled at 1~Hz. According to the dataset description, the recordings cover several scenarios, including normal indoor and outdoor conditions, indoor wood and gas fires in a firefighter training area, an outdoor wood, coal, and gas grill, and outdoor high humidity. The prediction target is the \textit{Fire Alarm} variable, where a value of 1 represents a fire or smoke detection event and a value of 0 represents a normal condition. The task is therefore formulated as a binary classification problem. The classes are imbalanced: 44,757 samples (71.46\%) are labelled as fire alarm and 17,873 samples (28.54\%) as normal.
+
+Besides the target, the file contains twelve sensor measurements, listed in Table~\ref{tab:features}, and three auxiliary columns: \textit{Unnamed: 0}, \textit{UTC}, and \textit{CNT}. These represent a row index, a timestamp, and a sample counter, respectively, rather than sensor measurements, and were excluded from model development.
+
+The sample counter \textit{CNT} restarts at zero five times, which divides the file into five recording sessions. An inspection of these sessions showed that session~2 (24,994 rows) is a copy of session~1 and that session~5 (5,744 rows) is a copy of session~4: all sensor values except temperature, as well as the labels, are identical row by row, while only the timestamp and the temperature differ. This is illustrated in Fig.~\ref{fig:duplication}. Consequently, 30,738 rows (49.1\%) duplicate other rows, and the dataset contains only three independent recordings.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+    \begin{groupplot}[
+        group style={group size=1 by 2, vertical sep=6mm, xlabels at=edge bottom, xticklabels at=edge bottom},
+        width=\columnwidth, height=3.6cm,
+        xmin=0, xmax=417, enlarge x limits=false,
+        xlabel={Time since session start (min)},
+        tick label style={font=\scriptsize}, label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1},
+        every axis plot/.append style={line width=0.7pt},
+        scaled y ticks=false, yticklabel style={/pgf/number format/1000 sep={}},
+    ]
+    \nextgroupplot[ylabel={Raw H2}, legend pos=north east]
+        \fill[red!8] (axis cs:53,12250) rectangle (axis cs:417,13450);
+        \addplot[blue, no markers] table[x=t_min, y=h2_s1]{figures/duplication.dat};
+        \addplot[orange, dashed, no markers] table[x=t_min, y=h2_s2]{figures/duplication.dat};
+        \legend{Session 1, Session 2}
+    \nextgroupplot[ylabel={Temperature ($^\circ$C)}]
+        \fill[red!8] (axis cs:53,-25) rectangle (axis cs:417,30);
+        \addplot[blue, no markers] table[x=t_min, y=temp_s1]{figures/duplication.dat};
+        \addplot[orange, dashed, no markers] table[x=t_min, y=temp_s2]{figures/duplication.dat};
+    \end{groupplot}
+    \end{tikzpicture}
+    \caption{Session 1 and session 2 of the dataset (one point per minute). The \textit{Raw H2} signals coincide exactly, as do all other sensors except temperature, whereas the temperature signals differ. The shaded area marks readings labelled as fire alarm.}
+    \label{fig:duplication}
+\end{figure} Each recording is dominated by one class: recording~A (sessions 1--2) contains 21,816 fire-alarm and 3,178 normal readings per copy, recording~B (session 3) contains 1,121 fire-alarm and 33 normal readings, and recording~C (sessions 4--5) contains 2 fire-alarm and 5,742 normal readings per copy.
+
+\begin{table}[ht]
+    \centering
+    \caption{Sensor features used as model inputs.}
+    \label{tab:features}
+    \small
+    \begin{tabular}{ll}
+        \hline
+        Feature & Description \\
+        \hline
+        Temperature[C] & Air temperature ($^\circ$C) \\
+        Humidity[\%] & Relative humidity (\%) \\
+        TVOC[ppb] & Total volatile organic comp.\ (ppb) \\
+        eCO2[ppm] & Equivalent CO$_2$ concentration (ppm) \\
+        Raw H2 & Raw molecular hydrogen signal \\
+        Raw Ethanol & Raw ethanol gas signal \\
+        Pressure[hPa] & Air pressure (hPa) \\
+        PM1.0, PM2.5 & Particulate matter (mass) \\
+        NC0.5, NC1.0, NC2.5 & Particle number concentration \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Data Preprocessing}
+
+The dataset was inspected for its structure, dimensions, missing values, and class distribution. No missing values were found; a median-imputation step, which replaces any missing numeric value by the corresponding feature median, was nevertheless kept in the pipeline as a safeguard. After removing the three auxiliary columns, the twelve sensor variables were used as input features, while \textit{Fire Alarm} was defined as the binary target. Feature names were also reformatted (removing square brackets) to ensure compatibility with XGBoost.
+
+\subsection{Machine Learning Models}
+
+\textbf{Logistic Regression.} Logistic Regression~\cite{hosmer2013} is a linear model for binary classification. It estimates the probability of the positive class (fire alarm) by applying the sigmoid function to a weighted sum of the input features,
+\begin{equation}
+P(y=1 \mid \mathbf{x}) = \frac{1}{1 + e^{-(\mathbf{w}^{\top}\mathbf{x} + b)}},
+\end{equation}
+where $\mathbf{w}$ and $b$ are learned from the training data. A sample is classified as a fire alarm when this probability is at least 0.5. Because the decision boundary is linear in the features, the model is fast, compact, and easy to interpret, but it cannot represent non-linear interactions between sensors. Since it is trained by gradient-based optimization, it is sensitive to the scale of the features, and the inputs were therefore standardized. The scikit-learn~\cite{pedregosa2011} implementation was used with its default settings and a maximum of 1,000 iterations.
+
+\textbf{XGBoost.} XGBoost (Extreme Gradient Boosting)~\cite{chen2016} is an ensemble of decision trees built sequentially, where each new tree is fitted to correct the errors of the trees before it. The final prediction is the sum of the outputs of all $K$ trees,
+\begin{equation}
+\hat{y} = \sum_{k=1}^{K} f_k(\mathbf{x}),
+\end{equation}
+and the training objective includes a regularization term that penalizes overly complex trees. Because trees split on feature thresholds, XGBoost can capture non-linear relationships and interactions between sensors and does not require feature scaling. The \texttt{XGBClassifier} implementation was used with its default hyperparameters.
+
+\subsection{Experimental Setup}
+
+Both models were trained and evaluated using the same training and test partitions to ensure a fair comparison. The data were divided using an 80/20 stratified train-test split with a random state of 42, giving 50,104 training samples and 12,526 test samples with the same class proportions as the full dataset. The training set was used to fit each model, while the test set was kept for the final evaluation. No hyperparameter tuning or model selection was performed, so no separate validation subset was required, and the test set was not used at any stage before the final evaluation.
+
+For Logistic Regression, a StandardScaler was fitted on the training data only and then applied to both subsets, which prevents information from the test set leaking into training. XGBoost was trained using the original unscaled features. After training, both models generated binary predictions for the \textit{Fire Alarm} target on the same test set. All reported results were reproduced exactly with Python~3.13, pandas~2.2.3, scikit-learn~1.6.1~\cite{pedregosa2011}, and XGBoost~3.4.1~\cite{chen2016}.
+
+\textbf{Robustness analysis.} Because consecutive 1~Hz readings are highly similar and part of the data is duplicated, a random split may place nearly identical readings in both subsets. To assess how strongly the results depend on the splitting protocol, both models were additionally evaluated, with the same settings, under four alternative protocols: (i)~a random stratified 80/20 split after removing the duplicated sessions~2 and~5; (ii)~a random 80/20 split in which each reading and its duplicate are always assigned to the same subset; (iii)~a chronological split within each recording, in which the first 80\% of each recording (duplicates removed) was used for training and the last 20\% for testing; and (iv)~leave-one-recording-out evaluation, in which the models were trained on two recordings and tested on the third.
+
+\subsection{Evaluation Metrics}
+
+Model performance was evaluated using accuracy, precision, recall, and F1-score. A confusion matrix was also used to summarize the classification outcomes in terms of true positives (TP), true negatives (TN), false positives (FP), and false negatives (FN).
+
+Accuracy measures the proportion of correctly classified observations among all test observations. Precision measures the proportion of correctly predicted fire-alarm cases among all cases predicted as fire alarms. Recall measures the proportion of actual fire-alarm cases that were correctly detected. The F1-score is the harmonic mean of precision and recall and provides a combined measure of the two metrics. They are defined as
+\begin{equation}
+\mathrm{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN},
+\end{equation}
+\begin{equation}
+\mathrm{Precision} = \frac{TP}{TP + FP},
+\end{equation}
+\begin{equation}
+\mathrm{Recall} = \frac{TP}{TP + FN},
+\end{equation}
+\begin{equation}
+F_1 = 2 \times \frac{\mathrm{Precision} \times \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
+\end{equation}
